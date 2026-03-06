@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С 8 Марта | Команда R&D - Максимальная Версия</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & RESET (Original styles kept)
+           ========================================================================== */
+        :root {
+            --bg-color: #1a0a0f;
+            --text-main: #f8edeb;
+            --text-muted: #e5989b;
+            --accent-pink: #ff4d6d;
+            --accent-rose: #c9184a;
+            --accent-gold: #e9c46a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--accent-pink); color: #fff; }
+
+        /* ==========================================================================
+           2. GLOBAL EFFECTS (Original)
+           ========================================================================== */
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 9999; opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .cursor-glow {
+            position: fixed; top: 0; left: 0; width: 50vw; height: 50vw;
+            max-width: 600px; max-height: 600px;
+            background: radial-gradient(circle, rgba(255,77,109,0.12) 0%, rgba(26,10,15,0) 60%);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            pointer-events: none; z-index: 0; transition: width 0.3s, height 0.3s;
+        }
+        .blob {
+            position: absolute; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.4;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 40vw; height: 40vw; background: var(--accent-rose); }
+        .blob-2 { bottom: 20%; right: -5%; width: 35vw; height: 35vw; background: rgba(233, 196, 106, 0.3); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 30%; width: 25vw; height: 25vw; background: var(--accent-pink); animation-delay: -10s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(10%, 15%) scale(1.1); } }
+
+        /* ==========================================================================
+           3. TYPOGRAPHY & LAYOUT UTILS
+           ========================================================================== */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 5vw; position: relative; z-index: 10; }
+        h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; }
+        .title-huge { font-size: clamp(3.5rem, 8vw, 8rem); margin-bottom: 1rem; letter-spacing: -0.02em; }
+        .title-large { font-size: clamp(2.5rem, 5vw, 4.5rem); margin-bottom: 2rem; color: var(--accent-pink); }
+        .title-italic { font-style: italic; color: var(--text-muted); font-weight: 400; }
+        p { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.6; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .highlight { color: var(--accent-pink); font-style: italic; font-family: var(--font-display); }
+        
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            padding: clamp(2rem, 4vw, 4rem); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ==========================================================================
+           4. SECTIONS (Original + New)
+           ========================================================================== */
+        
+        /* Hero & Opening */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .hero-subtitle { font-family: var(--font-body); text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.9rem; color: var(--accent-gold); margin-bottom: 2rem; display: block; }
+        .char { display: inline-block; opacity: 0; transform: translateY(50px); }
+        
+        .opening { padding: 10vh 0; position: relative; }
+        .opening .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+        .opening-badge {
+            background: linear-gradient(135deg, var(--accent-rose), var(--accent-pink));
+            padding: 2rem; border-radius: 50%; width: 250px; height: 250px;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            font-family: var(--font-display); font-size: 1.5rem; font-style: italic;
+            box-shadow: 0 0 40px rgba(201, 24, 74, 0.4); margin: auto; transform: rotate(-10deg);
+        }
+
+        /* Stats Report */
+        .report { padding: 10vh 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 4rem; }
+        .stat-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            border-top: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 3rem 2rem; text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-10px); box-shadow: 0 10px 30px rgba(255, 77, 109, 0.15); }
+        .stat-num { font-family: var(--font-display); font-size: 4rem; color: var(--accent-gold); margin-bottom: 1rem; }
+        .stat-label { font-size: 1.1rem; color: var(--text-main); font-weight: 500; margin-bottom: 0.5rem; }
+        .stat-desc { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* NEW SECTION: ACHIEVEMENTS (Ачивки) */
+        .achievements { padding: 10vh 0; position: relative; z-index: 10; }
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2vw;
+            margin-top: 3rem;
+        }
+        .achivement-item {
+            background: rgba(20, 5, 10, 0.6);
+            border: 1px solid var(--accent-rose);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .achivement-item::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: skewX(-25deg); transition: 0.5s;
+        }
+        .achivement-item:hover { transform: translateY(-15px) scale(1.02); border-color: var(--accent-gold); box-shadow: 0 15px 30px rgba(233, 196, 106, 0.2); }
+        .achivement-item:hover::before { left: 150%; }
+        .ach-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+        .ach-title { font-family: var(--font-display); font-size: 1.5rem; color: var(--text-main); margin-bottom: 0.5rem; }
+
+        /* Pinned Horizontal Gallery */
+        .gallery-wrapper { height: 100vh; display: flex; align-items: center; overflow: hidden; background: #11050a; position: relative; }
+        .gallery-track { display: flex; gap: 5vw; padding: 0 5vw; width: max-content; }
+        .gallery-card {
+            width: clamp(300px, 40vw, 500px); height: clamp(400px, 60vh, 700px);
+            flex-shrink: 0; border-radius: 20px; position: relative;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem;
+        }
+        
+        .slot-polaroid { background: #fff; color: #111; padding: 1rem 1rem 6rem 1rem; border-radius: 4px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); transform: rotate(-3deg); }
+        .slot-polaroid .slot-label { font-family: 'Shadows Into Light', var(--font-display); font-size: 1.5rem; color: #333; position: absolute; bottom: 2rem; }
+        .slot-polaroid .slot-inner { background: #e0e0e0; width: 100%; height: 100%; border-radius: 2px; border: 1px dashed #aaa; }
+        .slot-neon { background: rgba(20, 5, 10, 0.8); border: 2px solid var(--accent-pink); box-shadow: 0 0 30px rgba(255, 77, 109, 0.5), inset 0 0 20px rgba(255, 77, 109, 0.2); }
+        .slot-neon .slot-label { color: var(--accent-pink); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; }
+        .slot-glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 30px; }
+
+        /* NEW SECTION: MASSIVE PARALLAX PHOTO GRID */
+        .massive-grid-section {
+            padding: 15vh 0;
+            position: relative;
+            background: linear-gradient(180deg, #11050a 0%, var(--bg-color) 100%);
+        }
+        .parallax-columns {
+            display: flex;
+            gap: 2vw;
+            height: 150vh; /* Extra height for scrolling room */
+            overflow: hidden;
+            margin-top: 4rem;
+            padding: 0 2vw;
+        }
+        .p-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2vw;
+            position: relative;
+        }
+        /* Offset some columns for the masonry look */
+        .p-col:nth-child(even) { margin-top: 10vh; }
+        
+        .p-item {
+            width: 100%;
+            border-radius: 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            /* 3D Transform perspective */
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        /* Make items have different heights for variety */
+        .p-item.tall { aspect-ratio: 3/4; }
+        .p-item.square { aspect-ratio: 1/1; }
+        .p-item.wide { aspect-ratio: 4/3; }
+        
+        .p-item-inner {
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: transform 0.1s; /* For JS tilt effect */
+        }
+        .p-item p { margin:0; font-family: var(--font-display); font-size: 1.2rem; color: rgba(255,255,255,0.5); font-style: italic; }
+        
+        /* The Witty Middle & Toast */
+        .witty-life { padding: 10vh 0; }
+        .witty-content { max-width: 800px; margin: 0 auto; text-align: center; }
+        .toast { padding: 15vh 0 20vh; text-align: center; position: relative; }
+        .toast-card { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+        .signature { font-family: var(--font-display); font-size: 2.5rem; font-style: italic; color: var(--accent-gold); margin-top: 3rem; }
+        footer { text-align: center; padding: 2rem; font-size: 0.8rem; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.05); }
+
+        @media (max-width: 768px) {
+            .opening .grid { grid-template-columns: 1fr; gap: 3rem; }
+            .parallax-columns { flex-direction: column; height: auto; overflow: visible; }
+            .p-col:nth-child(even) { margin-top: 0; }
+            .p-item { margin-bottom: 2vw; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <header class="hero container">
+        <div class="hero-content">
+            <span class="hero-subtitle gs-reveal" id="scramble-text">Initiating Celebration Sequence...</span>
+            <h1 class="title-huge split-text">Девушки, которые<br><span class="title-italic">создают будущее</span></h1>
+            <p class="gs-reveal" style="max-width: 600px; margin-top: 2rem;">
+                Для тех, кто двигает науку, виртуозно соблюдает дедлайны и делает наш Research & Development отдел не только самым умным, но и потрясающе красивым.
+            </p>
+        </div>
+    </header>
+
+    <section class="opening container">
+        <div class="grid">
+            <div class="opening-text gs-up">
+                <h2 class="title-large">Дорогие коллеги.</h2>
+                <p>Говорят, красота спасет мир. Но мы-то в R&D знаем: мир спасет красота, умноженная на выдающийся интеллект, подкрепленная смелыми гипотезами и успешно протестированная в продакшене.</p>
+                <p>Вы — сердце, разум и душа нашего отдела. Без вас графики были бы скучными, алгоритмы — бездушными, а кофемашина чувствовала бы себя брошенной.</p>
+            </div>
+            <div class="opening-badge gs-scale">
+                Идеальный<br>баланс<br>ума и шарма
+            </div>
+        </div>
+    </section>
+
+    <section class="report container">
+        <div class="glass-panel gs-up">
+            <h2 class="title-large" style="text-align: center; margin-bottom: 1rem;">Научный отчёт</h2>
+            <p style="text-align: center; margin-bottom: 3rem;">Объект исследования: Женская половина команды R&D.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-num"><span class="counter" data-target="300">0</span>%</div>
+                    <div class="stat-label">Реальный КПД</div>
+                    <div class="stat-desc">Делают 3 задачи одновременно, пока компилируется код.</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num">∞</div>
+                    <div class="stat-label">Уровень харизмы</div>
+                    <div class="stat-desc">Официально не поддается измерению приборами.</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num"><span class="counter" data-target="404">0</span></div>
+                    <div class="stat-label">Ошибка: Невозможно</div>
+                    <div class="stat-desc">Столько раз вы доказывали, что нерешаемых задач нет.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="achievements container">
+        <h2 class="title-large gs-up" style="text-align: center;">Суперспособности <span class="title-italic">(Confirmed by Data)</span></h2>
+        <div class="achievements-grid">
+            <div class="achivement-item gs-up">
+                <span class="ach-icon">🧘‍♀️</span>
+                <div class="ach-title">Магистр Дзена</div>
+                <p style="font-size: 0.9rem; margin:0;">Не моргают, когда продакшен падает в пятницу в 17:55. Просто чинят и идут пить вино.</p>
+            </div>
+            <div class="achivement-item gs-up" style="transition-delay: 0.1s;">
+                <span class="ach-icon">🕵️‍♀️</span>
+                <div class="ach-title">Ловец Багов</div>
+                <p style="font-size: 0.9rem; margin:0;">Находят ошибки в логике проекта просто пристально посмотрев на архитектора.</p>
+            </div>
+            <div class="achivement-item gs-up" style="transition-delay: 0.2s;">
+                <span class="ach-icon">✨</span>
+                <div class="ach-title">UI/UX Души</div>
+                <p style="font-size: 0.9rem; margin:0;">Создают атмосферу в отделе, в которой хочется работать, жить и делать гениальные открытия.</p>
+            </div>
+            <div class="achivement-item gs-up" style="transition-delay: 0.3s;">
+                <span class="ach-icon">⏱️</span>
+                <div class="ach-title">Укротитель Времени</div>
+                <p style="font-size: 0.9rem; margin:0;">Успевают провести ресерч, закрыть спринт и выглядеть так, будто только что из отпуска.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-wrapper" style="display: none;">
+        <div class="gallery-track">
+            <div class="gallery-card slot-polaroid">
+                <div class="slot-inner"><div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;"><span style="font-size:3rem">📸</span><p>Топ фото #1</p></div></div>
+                <div class="slot-label">Когда гипотеза подтвердилась</div>
+            </div>
+            <div class="gallery-card slot-neon">
+                <div style="font-size:3rem">🖼️</div>
+                <div class="slot-label" style="margin:1rem 0;">Мем-зона</div>
+                <p>Ожидание vs Реальность</p>
+            </div>
+            <div class="gallery-card slot-glass">
+                <div style="font-size:3rem">💫</div>
+                <div class="slot-label" style="color:#fff; font-family:var(--font-display); font-size:1.8rem; font-style:italic; margin:1rem 0;">Главная звезда</div>
+                <p style="color:#ddd">Фото сюда</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="massive-grid-section container">
+        <div class="gs-up" style="text-align: center; margin-bottom: 2rem;">
+            <h2 class="title-huge" style="font-size: clamp(2rem, 5vw, 4rem);">Доказательная База</h2>
+            <p>Архив моментов, когда вы были просто неотразимы. (Спойлер: всегда).</p>
+        </div>
+        
+        <div class="parallax-columns">
+            <div class="p-col p-fast">
+                <div class="p-item tall tilt-card"><div class="p-item-inner"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/A.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/mim1.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/B.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+            </div>
+            <div class="p-col p-slow">
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/ac.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/aaaaa.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/C.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/mim2.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+            </div>
+            <div class="p-col p-med">
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/hhhh.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/t.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/F.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/R.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+            </div>
+             <div class="p-col p-fast" style="display: flex;">
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/WhatsApp Image 2026-03-05 at 09.40.31 (1).jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/WhatsApp Image 2026-03-05 at 09.40.31.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item square tilt-card"><div class="p-item-inner"><img src="./img/mim3.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+                <div class="p-item tall tilt-card"><div class="p-item-inner"><img src="./img/WhatsApp Image 2026-03-05 at 09.40.32.jpeg" style="width:100%; height:100%; object-fit:cover;"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="witty-life container">
+        <div class="witty-content gs-up">
+            <h2 class="title-large">Многопоточные процессоры <br><span class="title-italic">в красивой оболочке</span></h2>
+            <p>Вы — те самые люди, которые могут доказать любую теорему и одновременно с этим найти идеальный ракурс и освещение на зум-колле. Вы жонглируете спринтами, беклогами, Jira-тикетами и личной жизнью с такой грацией, будто это всё заранее прописанный скрипт.</p>
+            <p>Спонсор любого успешного проекта — ваш интеллект, немного кофеина и гениальная фраза <i>«Слушайте, а я тут подумала...»</i>.</p>
+        </div>
+    </section>
+
+    <section class="toast container">
+        <div class="glass-panel toast-card gs-up">
+            <h2 class="title-huge" style="color: var(--accent-gold); font-size: clamp(2.5rem, 5vw, 4rem);">Итог эксперимента</h2>
+            <p style="font-size: clamp(1.2rem, 2vw, 1.5rem); color: var(--text-main); margin-top: 2rem;">
+                Оставайтесь такими же сильными, вдохновляющими и непредсказуемо прекрасными. Пусть все ваши личные гипотезы оказываются верными, код компилируется с первого раза, а жизнь выдает только успешные результаты без багов и сбоев. С 8 Марта!
+            </p>
+            <div class="signature">С любовью и восхищением, ваша команда</div>
+        </div>
+    </section>
+
+    <footer><p>Сделано с душой. R&D Department © 2026</p></footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Cursor Glow
+        const cursor = document.getElementById('cursorGlow');
+        document.addEventListener('mousemove', (e) => {
+            requestAnimationFrame(() => {
+                cursor.style.transform = `translate(${e.clientX - cursor.offsetWidth / 2}px, ${e.clientY - cursor.offsetHeight / 2}px)`;
+            });
+        });
+
+        // 2. Custom Text Scramble Effect for Subtitle (Cyber/Sci-fi vibe)
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) { complete++; output += to; } 
+                    else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span style="color:var(--accent-pink)">${char}</span>`;
+                    } else { output += from; }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) { this.resolve(); } 
+                else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; }
+            }
+            randomChar() { return this.chars[Math.floor(Math.random() * this.chars.length)]; }
+        }
+        
+        const phrase = "Confidential & Gorgeous • March 8";
+        const el = document.getElementById('scramble-text');
+        const fx = new TextScramble(el);
+        setTimeout(() => { fx.setText(phrase); }, 1000);
+
+        // 3. Hero Text Split & Reveal
+        const splitText = document.querySelector('.split-text');
+        const text = splitText.innerHTML;
+        splitText.innerHTML = text.replace(/<[^>]*>|[^<]+/g, function(match) {
+            if (match.startsWith('<')) return match;
+            return match.split('').map(char => char === ' ' ? '&nbsp;' : `<span class="char">${char}</span>`).join('');
+        });
+
+        const tlHero = gsap.timeline();
+        tlHero.to('.char', { y: 0, opacity: 1, duration: 0.8, stagger: 0.03, ease: "back.out(1.5)", delay: 0.5 })
+              .fromTo('.gs-reveal:not(#scramble-text)', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: "power2.out" }, "-=0.5");
+
+        // 4. Standard Fades & Scales
+        gsap.utils.toArray('.gs-up').forEach(elem => {
+            gsap.fromTo(elem, { y: 80, opacity: 0 }, {
+                y: 0, opacity: 1, duration: 1.2, ease: "power3.out",
+                scrollTrigger: { trigger: elem, start: "top 85%", toggleActions: "play none none reverse" }
+            });
+        });
+        gsap.fromTo('.opening-badge', { scale: 0.6, opacity: 0, rotation: -20 }, {
+            scale: 1, opacity: 1, rotation: -10, duration: 1.5, ease: "elastic.out(1, 0.5)",
+            scrollTrigger: { trigger: '.opening-badge', start: "top 85%" }
+        });
+
+        // 5. Counters
+        document.querySelectorAll('.counter').forEach(counter => {
+            let target = parseFloat(counter.getAttribute('data-target'));
+            ScrollTrigger.create({
+                trigger: counter, start: "top 90%", once: true,
+                onEnter: () => {
+                    gsap.fromTo(counter, { innerHTML: 0 }, {
+                        innerHTML: target, duration: 2.5, ease: "power2.out", snap: { innerHTML: 1 },
+                        onUpdate: function() { counter.innerHTML = Math.round(this.targets()[0].innerHTML); }
+                    });
+                }
+            });
+        });
+
+        // 6. Horizontal Gallery (The Highlights)
+        const galleryTrack = document.querySelector(".gallery-track");
+        let scrollTween = gsap.to(".gallery-card", {
+            xPercent: -100 * (document.querySelectorAll(".gallery-card").length - 1), ease: "none",
+            scrollTrigger: { trigger: ".gallery-wrapper", pin: true, scrub: 1, end: () => "+=" + (galleryTrack.scrollWidth - window.innerWidth) }
+        });
+
+        // 7. NEW: Parallax Masonry Grid (For the dozens of photos)
+        // Move columns at different speeds when scrolling through the massive grid section
+        if(window.innerWidth > 768) {
+            gsap.to(".p-fast", { yPercent: -30, ease: "none", scrollTrigger: { trigger: ".massive-grid-section", scrub: true, start: "top bottom", end: "bottom top" }});
+            gsap.to(".p-slow", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".massive-grid-section", scrub: true, start: "top bottom", end: "bottom top" }});
+            gsap.to(".p-med", { yPercent: -15, ease: "none", scrollTrigger: { trigger: ".massive-grid-section", scrub: true, start: "top bottom", end: "bottom top" }});
+        }
+
+        // 8. NEW: 3D Tilt Effect on Photo Cards (Mouse Hover)
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            const inner = card.querySelector('.p-item-inner');
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                const centerX = rect.width / 2; const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -15; // Max 15 deg tilt
+                const rotateY = ((x - centerX) / centerX) * 15;
+                inner.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                inner.style.transform = `rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                inner.style.transition = "transform 0.5s ease";
+                setTimeout(() => { inner.style.transition = "transform 0.1s"; }, 500); // reset transition
+            });
+        });
+    </script>
+</body>
+</html>
